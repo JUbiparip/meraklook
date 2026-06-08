@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MerakLOOK – Domaći džemovi, sokovi i namazi | Sarajevo</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --cream: #fdf6ec;
+            --warm-white: #fffbf4;
+            --red: #c0392b;
+            --red-dark: #922b21;
+            --red-light: #e74c3c;
+            --green: #2d6a4f;
+            --green-light: #52b788;
+            --brown: #6b3a2a;
+            --brown-light: #a0522d;
+            --gold: #d4a843;
+            --gold-light: #f0c96b;
+            --viber: #7360f2;
+            --viber-dark: #5b4cc4;
+            --whatsapp: #25d366;
+            --whatsapp-dark: #1da851;
+            --text: #2c1810;
+            --text-muted: #7a5c4e;
+            --border: #e8d5c4;
+            --shadow: rgba(107,58,42,0.15);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Lato', sans-serif; background: var(--cream); color: var(--text); min-height: 100vh; }
+
+        /* ─── ADMIN BAR ─── */
+        #adminBar {
+            background: #1a1a2e; color: #e0e0e0; padding: 10px 24px;
+            display: none; align-items: center; justify-content: space-between; gap: 12px;
+            font-size: 13px; flex-wrap: wrap;
+        }
+        #adminBar.visible { display: flex; }
+        .admin-label { color: var(--gold-light); font-weight: 700; display: flex; align-items: center; gap: 6px; }
+        .admin-actions { display: flex; gap: 10px; }
+        .admin-btn {
+            padding: 7px 16px; border-radius: 20px; border: none;
+            font-family: 'Lato', sans-serif; font-size: 12px; font-weight: 700;
+            cursor: pointer; transition: all 0.2s;
+        }
+        .admin-btn-add { background: var(--gold); color: var(--brown); }
+        .admin-btn-add:hover { background: var(--gold-light); }
+        .admin-btn-logout { background: rgba(255,255,255,0.1); color: #ccc; border: 1px solid rgba(255,255,255,0.2); }
+        .admin-btn-logout:hover { background: rgba(255,255,255,0.2); color: white; }
+        .admin-stats { margin-left: auto; display: flex; gap: 14px; font-size: 12px; color: #aaa; }
+        .admin-stats span { color: var(--gold-light); font-weight: 700; }
+
+        /* ─── HEADER ─── */
+        header {
+            background: linear-gradient(135deg, var(--brown) 0%, var(--red-dark) 50%, var(--brown) 100%);
+            position: sticky; top: 0; z-index: 100;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+        .header-inner {
+            max-width: 1200px; margin: 0 auto; padding: 16px 24px;
+            display: flex; align-items: center; justify-content: space-between; gap: 16px;
+        }
+        .logo { display: flex; flex-direction: column; line-height: 1; }
+        .logo-main { font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 900; color: var(--gold-light); letter-spacing: 2px; }
+        .logo-sub { font-size: 10px; color: rgba(255,255,255,0.65); letter-spacing: 3px; text-transform: uppercase; margin-top: 3px; }
+        .header-right { display: flex; gap: 10px; align-items: center; }
+
+        .cart-btn {
+            background: var(--gold); color: var(--brown); border: none;
+            padding: 10px 18px; border-radius: 30px;
+            font-family: 'Lato', sans-serif; font-weight: 700; font-size: 14px;
+            cursor: pointer; display: flex; align-items: center; gap: 8px; transition: all 0.2s;
+        }
+        .cart-btn:hover { background: var(--gold-light); transform: translateY(-1px); }
+        .cart-count {
+            background: var(--red); color: white; border-radius: 50%;
+            width: 20px; height: 20px; font-size: 11px;
+            display: flex; align-items: center; justify-content: center; font-weight: 700;
+        }
+        .admin-login-trigger {
+            background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.15);
+            color: rgba(255,255,255,0.35); width: 32px; height: 32px; border-radius: 50%;
+            cursor: pointer; font-size: 14px;
+            display: flex; align-items: center; justify-content: center;
+            transition: all 0.2s;
+        }
+        .admin-login-trigger:hover { background: rgba(255,255,255,0.15); color: rgba(255,255,255,0.8); }
+
+        /* ─── HERO ─── */
+        .hero {
+            background: linear-gradient(160deg, var(--brown) 0%, #8b2500 40%, var(--red-dark) 70%, #3d1a0a 100%);
+            padding: 70px 24px 80px; text-align: center; position: relative; overflow: hidden;
+        }
+        .hero::before {
+            content: ''; position: absolute; inset: 0;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+        .hero-content { position: relative; max-width: 700px; margin: 0 auto; }
+        .hero h1 { font-family: 'Playfair Display', serif; font-size: clamp(34px,6vw,62px); font-weight: 900; color: white; line-height: 1.1; margin-bottom: 14px; }
+        .hero h1 span { color: var(--gold-light); font-style: italic; }
+        .hero p { color: rgba(255,255,255,0.8); font-size: 16px; font-weight: 300; letter-spacing: 0.5px; margin-bottom: 28px; }
+        .hero-badges { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+        .badge { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.25); color: white; padding: 6px 14px; border-radius: 20px; font-size: 12px; backdrop-filter: blur(4px); }
+
+        /* ─── VIBER COMMUNITY BANNER ─── */
+        .viber-banner {
+            background: linear-gradient(135deg, var(--viber) 0%, var(--viber-dark) 100%);
+            padding: 14px 24px; display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap;
+        }
+        .viber-banner-text { color: white; font-size: 14px; font-weight: 400; }
+        .viber-banner-text strong { font-weight: 700; }
+        .viber-community-btn {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: white; color: var(--viber); padding: 9px 20px; border-radius: 25px;
+            font-weight: 700; font-size: 13px; text-decoration: none; transition: all 0.2s; white-space: nowrap;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+        }
+        .viber-community-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.2); }
+
+        /* ─── FLOATING CONTACT BUBBLES ─── */
+        .float-contacts {
+            position: fixed; right: 18px; bottom: 90px;
+            display: flex; flex-direction: column; gap: 12px; z-index: 150;
+        }
+        .float-bubble {
+            width: 56px; height: 56px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+            transition: transform 0.2s, box-shadow 0.2s;
+            border: none; text-decoration: none; position: relative;
+        }
+        .float-bubble:hover { transform: scale(1.12); box-shadow: 0 8px 28px rgba(0,0,0,0.3); }
+        .float-bubble-viber { background: linear-gradient(135deg, #8b74ff, var(--viber-dark)); }
+        .float-bubble-whatsapp { background: linear-gradient(135deg, #25d366, #1a9e4a); }
+        .float-bubble svg { width: 28px; height: 28px; fill: white; }
+        .bubble-tooltip {
+            position: absolute; right: 68px; top: 50%; transform: translateY(-50%);
+            background: rgba(30,30,30,0.92); color: white; font-size: 12px; font-weight: 600;
+            padding: 6px 12px; border-radius: 8px; white-space: nowrap; pointer-events: none;
+            opacity: 0; transition: opacity 0.2s;
+        }
+        .bubble-tooltip::after {
+            content: ''; position: absolute; left: 100%; top: 50%; transform: translateY(-50%);
+            border: 5px solid transparent; border-left-color: rgba(30,30,30,0.92);
+        }
+        .float-bubble:hover .bubble-tooltip { opacity: 1; }
+
+        /* ─── CONTROLS ─── */
+        .controls {
+            max-width: 1200px; margin: 0 auto; padding: 28px 24px 0;
+            display: flex; gap: 12px; flex-wrap: wrap; align-items: center;
+        }
+        .search-wrap { flex: 1; min-width: 200px; position: relative; }
+        .search-wrap input {
+            width: 100%; padding: 11px 16px 11px 40px;
+            border: 2px solid var(--border); border-radius: 30px;
+            background: white; font-family: 'Lato', sans-serif; font-size: 14px; color: var(--text);
+            outline: none; transition: border-color 0.2s;
+        }
+        .search-wrap input:focus { border-color: var(--red); }
+        .search-icon { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 15px; }
+        .filter-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+        .filter-btn {
+            padding: 9px 16px; border-radius: 25px; border: 2px solid var(--border);
+            background: white; color: var(--text-muted); font-size: 13px; font-weight: 700;
+            cursor: pointer; transition: all 0.2s; font-family: 'Lato', sans-serif;
+        }
+        .filter-btn:hover, .filter-btn.active { background: var(--red); border-color: var(--red); color: white; }
+
+        /* ─── SECTION TITLE ─── */
+        .section-title { max-width: 1200px; margin: 0 auto; padding: 28px 24px 14px; }
+        .section-title h2 { font-family: 'Playfair Display', serif; font-size: 26px; color: var(--brown); display: flex; align-items: center; gap: 12px; }
+        .section-title h2::after { content: ''; flex: 1; height: 2px; background: linear-gradient(to right, var(--border), transparent); }
+
+        /* ─── PRODUCTS GRID ─── */
+        .products-grid {
+            max-width: 1200px; margin: 0 auto; padding: 0 24px 100px;
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 22px;
+        }
+        .product-card {
+            background: white; border-radius: 20px; overflow: hidden;
+            box-shadow: 0 4px 20px var(--shadow); transition: transform 0.3s, box-shadow 0.3s;
+            position: relative; animation: fadeIn 0.4s ease both;
+        }
+        @keyframes fadeIn { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+        .product-card:hover { transform: translateY(-5px); box-shadow: 0 12px 36px var(--shadow); }
+
+        .product-image-wrap {
+            height: 160px; display: flex; align-items: center; justify-content: center;
+            position: relative; overflow: hidden;
+        }
+        .product-img-real { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; }
+        .product-emoji-display { font-size: 68px; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.15)); z-index: 1; position: relative; }
+
+        .product-category-tag {
+            position: absolute; top: 10px; right: 10px; padding: 3px 9px; border-radius: 10px;
+            font-size: 10px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; z-index: 2;
+        }
+        .tag-dzem { background: #fde8e8; color: var(--red-dark); }
+        .tag-sok { background: #e8f5e9; color: var(--green); }
+        .tag-sirup { background: #fff3e0; color: #e65100; }
+        .tag-namaz { background: #f3e5f5; color: #6a1b9a; }
+        .tag-ostalo { background: #e3f2fd; color: #1565c0; }
+
+        .card-admin-actions {
+            position: absolute; top: 10px; left: 10px; z-index: 3;
+            display: none; gap: 5px;
+        }
+        .card-admin-actions.visible { display: flex; }
+        .card-edit-btn, .card-delete-btn {
+            width: 28px; height: 28px; border-radius: 50%; border: none;
+            font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+            transition: transform 0.15s;
+        }
+        .card-edit-btn { background: var(--gold); color: var(--brown); }
+        .card-delete-btn { background: var(--red); color: white; }
+        .card-edit-btn:hover, .card-delete-btn:hover { transform: scale(1.15); }
+
+        .product-body { padding: 16px 16px 18px; }
+        .product-name { font-family: 'Playfair Display', serif; font-size: 19px; font-weight: 700; color: var(--brown); margin-bottom: 4px; }
+        .product-desc { font-size: 12px; color: var(--text-muted); margin-bottom: 10px; line-height: 1.5; }
+        .stock-badge { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 8px; display: inline-block; }
+        .in-stock { background: #e8f5e9; color: var(--green); }
+        .low-stock { background: #fff8e1; color: #f57f17; }
+
+        .product-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; }
+        .product-price { font-size: 21px; font-weight: 900; color: var(--red-dark); }
+        .product-price span { font-size: 12px; font-weight: 400; color: var(--text-muted); }
+        .qty-control { display: flex; align-items: center; gap: 7px; }
+        .qty-btn {
+            width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--border);
+            background: white; color: var(--brown); font-size: 17px; font-weight: 700; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; transition: all 0.15s; line-height: 1;
+        }
+        .qty-btn:hover { background: var(--red); border-color: var(--red); color: white; }
+        .qty-display { min-width: 26px; text-align: center; font-weight: 700; font-size: 15px; color: var(--brown); }
+        .add-cart-btn {
+            width: 100%; margin-top: 12px; padding: 11px;
+            background: linear-gradient(135deg, var(--red), var(--red-dark));
+            color: white; border: none; border-radius: 12px;
+            font-family: 'Lato', sans-serif; font-weight: 700; font-size: 13px;
+            cursor: pointer; letter-spacing: 0.5px; transition: all 0.2s;
+        }
+        .add-cart-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(192,57,43,0.4); }
+        .add-cart-btn.added { background: linear-gradient(135deg, var(--green), #1a4731); }
+
+        /* admin stat badge */
+        .product-stat-badge {
+            position: absolute; bottom: 8px; right: 8px; background: rgba(0,0,0,0.6); color: white;
+            font-size: 10px; padding: 2px 8px; border-radius: 10px; display: none; z-index: 3;
+        }
+        .product-card.admin-view .product-stat-badge { display: block; }
+
+        /* ─── CART PANEL ─── */
+        .cart-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 200; display: none; backdrop-filter: blur(4px); }
+        .cart-overlay.open { display: block; }
+        .cart-panel {
+            position: fixed; right: 0; top: 0; bottom: 0; width: min(400px,100vw);
+            background: var(--warm-white); z-index: 201;
+            transform: translateX(100%); transition: transform 0.35s cubic-bezier(0.4,0,0.2,1);
+            display: flex; flex-direction: column; box-shadow: -8px 0 40px rgba(0,0,0,0.2);
+        }
+        .cart-panel.open { transform: translateX(0); }
+        .cart-header {
+            padding: 22px; background: linear-gradient(135deg, var(--brown), var(--red-dark));
+            color: white; display: flex; align-items: center; justify-content: space-between;
+        }
+        .cart-header h3 { font-family: 'Playfair Display', serif; font-size: 20px; }
+        .close-cart { background: rgba(255,255,255,0.15); border: none; color: white; width: 34px; height: 34px; border-radius: 50%; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.2s; }
+        .close-cart:hover { background: rgba(255,255,255,0.25); }
+        .cart-items { flex: 1; overflow-y: auto; padding: 14px; }
+        .cart-empty { text-align: center; color: var(--text-muted); padding: 50px 20px; font-size: 14px; }
+        .cart-empty .empty-icon { font-size: 44px; margin-bottom: 10px; }
+        .cart-item {
+            display: flex; gap: 10px; align-items: center; padding: 12px;
+            background: white; border-radius: 14px; margin-bottom: 8px;
+            box-shadow: 0 2px 8px var(--shadow);
+        }
+        .cart-item-img { width: 40px; height: 40px; border-radius: 8px; object-fit: cover; background: var(--cream); display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; overflow: hidden; }
+        .cart-item-img img { width: 100%; height: 100%; object-fit: cover; }
+        .cart-item-info { flex: 1; }
+        .cart-item-name { font-weight: 700; font-size: 13px; color: var(--brown); }
+        .cart-item-price { font-size: 12px; color: var(--text-muted); margin-top: 1px; }
+        .cart-item-qty { display: flex; align-items: center; gap: 5px; }
+        .cart-qty-btn {
+            width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--border);
+            background: white; cursor: pointer; font-size: 13px; font-weight: 700;
+            display: flex; align-items: center; justify-content: center; color: var(--brown); transition: all 0.15s;
+        }
+        .cart-qty-btn:hover { background: var(--red); border-color: var(--red); color: white; }
+        .cart-item-total { font-weight: 700; color: var(--red-dark); font-size: 14px; min-width: 48px; text-align: right; }
+        .remove-item { color: #ccc; cursor: pointer; font-size: 14px; transition: color 0.2s; background: none; border: none; padding: 4px; }
+        .remove-item:hover { color: var(--red); }
+
+        .cart-footer { padding: 18px; border-top: 2px solid var(--border); background: white; }
+        .cart-summary { margin-bottom: 14px; }
+        .summary-row { display: flex; justify-content: space-between; font-size: 13px; color: var(--text-muted); padding: 3px 0; }
+        .summary-row.total { font-size: 17px; font-weight: 700; color: var(--brown); border-top: 1px solid var(--border); margin-top: 8px; padding-top: 9px; }
+        .checkout-btn { width: 100%; padding: 14px; background: linear-gradient(135deg, var(--green), #1a4731); color: white; border: none; border-radius: 12px; font-family: 'Lato', sans-serif; font-weight: 700; font-size: 15px; cursor: pointer; letter-spacing: 0.4px; transition: all 0.2s; margin-bottom: 8px; }
+        .checkout-btn:hover { transform: translateY(-2px); box-shadow: 0 5px 18px rgba(45,106,79,0.4); }
+
+        .cart-msg-btns { display: flex; gap: 8px; }
+        .cart-wa-btn, .cart-vb-btn {
+            flex: 1; padding: 12px 8px; border: none; border-radius: 12px;
+            font-family: 'Lato', sans-serif; font-weight: 700; font-size: 13px;
+            cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;
+            transition: all 0.2s; color: white;
+        }
+        .cart-wa-btn { background: linear-gradient(135deg, #25d366, #1a9e4a); }
+        .cart-wa-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 14px rgba(37,211,102,0.4); }
+        .cart-vb-btn { background: linear-gradient(135deg, #8b74ff, var(--viber-dark)); }
+        .cart-vb-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 14px rgba(115,96,242,0.4); }
+
+        /* ─── MODALS ─── */
+        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 300; display: none; align-items: center; justify-content: center; padding: 20px; backdrop-filter: blur(6px); }
+        .modal-overlay.open { display: flex; }
+        .modal { background: white; border-radius: 22px; padding: 32px; width: 100%; max-width: 520px; max-height: 92vh; overflow-y: auto; animation: modalIn 0.3s cubic-bezier(0.34,1.56,0.64,1); }
+        @keyframes modalIn { from { opacity:0; transform:scale(0.85); } to { opacity:1; transform:scale(1); } }
+        .modal h2 { font-family: 'Playfair Display', serif; font-size: 24px; color: var(--brown); margin-bottom: 22px; }
+        .form-group { margin-bottom: 16px; }
+        .form-group label { display: block; font-size: 12px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 5px; }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%; padding: 11px 13px; border: 2px solid var(--border); border-radius: 10px;
+            font-family: 'Lato', sans-serif; font-size: 14px; color: var(--text);
+            outline: none; transition: border-color 0.2s; background: var(--warm-white);
+        }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--red); }
+        .form-group textarea { resize: vertical; min-height: 70px; }
+
+        .img-tabs { display: flex; gap: 0; margin-bottom: 10px; border: 2px solid var(--border); border-radius: 10px; overflow: hidden; }
+        .img-tab { flex: 1; padding: 9px; text-align: center; font-size: 12px; font-weight: 700; cursor: pointer; background: white; color: var(--text-muted); border: none; transition: all 0.2s; font-family: 'Lato', sans-serif; }
+        .img-tab.active { background: var(--red); color: white; }
+        .img-source-panel { display: none; }
+        .img-source-panel.active { display: block; }
+        .img-preview-wrap { margin-top: 10px; text-align: center; }
+        .img-preview-wrap img { max-height: 120px; max-width: 100%; border-radius: 10px; border: 2px solid var(--border); object-fit: cover; }
+
+        .emoji-picker { display: grid; grid-template-columns: repeat(7,1fr); gap: 6px; margin-top: 8px; }
+        .emoji-opt { width: 38px; height: 38px; border: 2px solid var(--border); border-radius: 9px; background: white; font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.15s; }
+        .emoji-opt:hover, .emoji-opt.selected { border-color: var(--red); background: #fde8e8; }
+
+        .modal-actions { display: flex; gap: 10px; margin-top: 20px; }
+        .btn-save { flex: 1; padding: 13px; background: linear-gradient(135deg, var(--red), var(--red-dark)); color: white; border: none; border-radius: 11px; font-family: 'Lato', sans-serif; font-weight: 700; font-size: 14px; cursor: pointer; transition: all 0.2s; }
+        .btn-save:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(192,57,43,0.4); }
+        .btn-cancel { padding: 13px 20px; background: var(--border); color: var(--text-muted); border: none; border-radius: 11px; font-family: 'Lato', sans-serif; font-weight: 700; font-size: 14px; cursor: pointer; transition: background 0.2s; }
+        .btn-cancel:hover { background: #d5c3b5; }
+
+        .login-modal { max-width: 360px; text-align: center; }
+        .login-modal .lock-icon { font-size: 48px; margin-bottom: 14px; }
+        .login-error { color: var(--red); font-size: 13px; margin-top: 8px; display: none; }
+
+        .order-form input, .order-form textarea {
+            width: 100%; padding: 11px 13px; border: 2px solid var(--border); border-radius: 10px;
+            font-family: 'Lato', sans-serif; font-size: 14px; color: var(--text);
+            outline: none; transition: border-color 0.2s; background: var(--warm-white); margin-bottom: 12px;
+        }
+        .order-form input:focus, .order-form textarea:focus { border-color: var(--green); }
+
+        /* ─── FOOTER ─── */
+        .site-footer { background: var(--brown); color: rgba(255,255,255,0.7); text-align: center; padding: 30px 24px; font-size: 12px; }
+        .site-footer strong { color: var(--gold-light); }
+        .footer-social { display: flex; justify-content: center; gap: 14px; margin: 14px 0; }
+        .footer-social a { display: flex; align-items: center; gap: 6px; color: rgba(255,255,255,0.75); text-decoration: none; font-size: 13px; font-weight: 600; transition: color 0.2s; }
+        .footer-social a:hover { color: white; }
+        .footer-social svg { width: 20px; height: 20px; fill: currentColor; }
+
+        .toast { position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(100px); background: var(--green); color: white; padding: 13px 26px; border-radius: 30px; font-weight: 700; font-size: 13px; z-index: 400; transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1); box-shadow: 0 8px 28px rgba(0,0,0,0.2); white-space: nowrap; }
+        .toast.show { transform: translateX(-50%) translateY(0); }
+
+        @media (max-width: 600px) {
+            .header-inner { flex-wrap: wrap; gap: 8px; }
+            .products-grid { grid-template-columns: repeat(auto-fill, minmax(155px,1fr)); gap: 12px; }
+            .product-image-wrap { height: 120px; }
+            .product-emoji-display { font-size: 50px; }
+            .modal { padding: 22px; }
+            .float-contacts { right: 12px; bottom: 80px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ADMIN BAR -->
+<div id="adminBar">
+    <span class="admin-label">⚙️ Admin način rada</span>
+    <div class="admin-stats" id="adminStats"></div>
+    <div class="admin-actions">
+        <button class="admin-btn admin-btn-add" onclick="openAddModal()">＋ Dodaj proizvod</button>
+        <button class="admin-btn admin-btn-logout" onclick="adminLogout()">Odjava</button>
+    </div>
+</div>
+
+<!-- HEADER -->
+<header>
+    <div class="header-inner">
+        <div class="logo">
+            <span class="logo-main">MerakLOOK</span>
+            <span class="logo-sub">Tvoj ritual uživanja</span>
+        </div>
+        <div class="header-right">
+            <button class="cart-btn" onclick="openCart()">
+                🛒 Korpa
+                <span class="cart-count" id="cartCount">0</span>
+            </button>
+            <button class="admin-login-trigger" onclick="openLoginModal()" title="">⚙</button>
+        </div>
+    </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+    <div class="hero-content">
+        <h1>Domaće.<br><span>TVOJ RITUAL UŽIVANJA.</span></h1>
+        <p>Ručno rađeno u Sarajevu · Od provjerenog voća · Bez konzervansa</p>
+        <div class="hero-badges">
+            <span class="badge">🍓 Svježe voće</span>
+            <span class="badge">🚫 Bez konzervansa</span>
+            <span class="badge">✋ Ručna izrada</span>
+            <span class="badge">📍 Sarajevo</span>
+        </div>
+    </div>
+</section>
+
+<!-- VIBER COMMUNITY BANNER -->
+<div class="viber-banner">
+    <span class="viber-banner-text"><strong>🫙 Budite prvi!</strong> Ekskluzivne ponude i novosti za naše Viber pratitelje</span>
+    <a href="https://invite.viber.com/?g2=AQAhonCEETXNPVYaHCZ2QEl9cmZBXNJ4sWM27wjCmfKWL9KL6nKN1poCgfjj5I4b" target="_blank" rel="noopener" class="viber-community-btn">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="white"><path d="M11.398.002C9.473.028 5.331.344 3.014 2.467 1.07 4.395.403 7.201.328 10.68c-.074 3.48-.166 10.007 6.115 11.769h.006l-.006 2.7s-.041.977.609 1.175c.789.24 1.254-.503 2.007-1.313.414-.445.984-1.099 1.415-1.594 3.9.327 6.899-.421 7.24-.531.787-.254 5.24-.824 5.964-6.729.748-6.077-.363-9.913-2.326-11.664h-.001C19.297.611 16.046-.021 11.398.002"/></svg>
+        Pristupi MerakLOOK zajednici
+    </a>
+</div>
+
+<!-- CONTROLS -->
+<div class="controls">
+    <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="searchInput" placeholder="Pretraži proizvode..." oninput="renderProducts()">
+    </div>
+    <div class="filter-btns">
+        <button class="filter-btn active" data-filter="sve" onclick="setFilter('sve',this)">Sve</button>
+        <button class="filter-btn" data-filter="dzem" onclick="setFilter('dzem',this)">🫙 Džemovi</button>
+        <button class="filter-btn" data-filter="sok" onclick="setFilter('sok',this)">🥤 Sokovi</button>
+        <button class="filter-btn" data-filter="sirup" onclick="setFilter('sirup',this)">🍯 Siropi</button>
+        <button class="filter-btn" data-filter="namaz" onclick="setFilter('namaz',this)">🫘 Namazi</button>
+    </div>
+</div>
+
+<div class="section-title">
+    <h2 id="sectionTitle">Svi proizvodi</h2>
+</div>
+
+<!-- PRODUCTS GRID -->
+<div class="products-grid" id="productsGrid"></div>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+    <p><strong>MerakLOOK</strong> · Sarajevo, Bosna i Hercegovina</p>
+    <div class="footer-social">
+        <a href="#" id="footerViberLink" target="_blank">
+            <svg viewBox="0 0 24 24"><path d="M11.398.002C9.473.028 5.331.344 3.014 2.467 1.07 4.395.403 7.201.328 10.68c-.074 3.48-.166 10.007 6.115 11.769h.006l-.006 2.7s-.041.977.609 1.175c.789.24 1.254-.503 2.007-1.313.414-.445.984-1.099 1.415-1.594 3.9.327 6.899-.421 7.24-.531.787-.254 5.24-.824 5.964-6.729.748-6.077-.363-9.913-2.326-11.664h-.001C19.297.611 16.046-.021 11.398.002"/></svg>
+            Viber zajednica
+        </a>
+        <a href="#" id="footerWhatsAppLink" target="_blank">
+            <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+            WhatsApp
+        </a>
+    </div>
+    <p style="margin-top:4px">✉️ meraklook.tru@gmail.com</p>
+    <p style="margin-top:10px; opacity:0.4; font-size:10px">© 2025 MerakLOOK – Tvoj ritual uživanja</p>
+</footer>
+
+<!-- FLOATING CONTACT BUBBLES -->
+<div class="float-contacts">
+    <a class="float-bubble float-bubble-viber" id="floatViber" href="#" title="Viber">
+        <span class="bubble-tooltip">Naruči na Viber</span>
+        <svg viewBox="0 0 24 24"><path d="M11.398.002C9.473.028 5.331.344 3.014 2.467 1.07 4.395.403 7.201.328 10.68c-.074 3.48-.166 10.007 6.115 11.769h.006l-.006 2.7s-.041.977.609 1.175c.789.24 1.254-.503 2.007-1.313.414-.445.984-1.099 1.415-1.594 3.9.327 6.899-.421 7.24-.531.787-.254 5.24-.824 5.964-6.729.748-6.077-.363-9.913-2.326-11.664h-.001C19.297.611 16.046-.021 11.398.002"/></svg>
+    </a>
+    <a class="float-bubble float-bubble-whatsapp" id="floatWhatsApp" href="#" target="_blank" title="WhatsApp">
+        <span class="bubble-tooltip">Naruči na WhatsApp</span>
+        <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+    </a>
+</div>
+
+<!-- CART OVERLAY & PANEL -->
+<div class="cart-overlay" id="cartOverlay" onclick="closeCart()"></div>
+<div class="cart-panel" id="cartPanel">
+    <div class="cart-header">
+        <h3>🛒 Vaša korpa</h3>
+        <button class="close-cart" onclick="closeCart()">✕</button>
+    </div>
+    <div class="cart-items" id="cartItems"></div>
+    <div class="cart-footer" id="cartFooter" style="display:none">
+        <div class="cart-summary" id="cartSummary"></div>
+        <button class="checkout-btn" onclick="openOrderModal()">📦 Pošalji upit za narudžbu</button>
+        <div class="cart-msg-btns">
+            <button class="cart-wa-btn" onclick="sendWhatsApp()">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+                WhatsApp
+            </button>
+            <button class="cart-vb-btn" onclick="sendViber()">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="white"><path d="M11.398.002C9.473.028 5.331.344 3.014 2.467 1.07 4.395.403 7.201.328 10.68c-.074 3.48-.166 10.007 6.115 11.769h.006l-.006 2.7s-.041.977.609 1.175c.789.24 1.254-.503 2.007-1.313.414-.445.984-1.099 1.415-1.594 3.9.327 6.899-.421 7.24-.531.787-.254 5.24-.824 5.964-6.729.748-6.077-.363-9.913-2.326-11.664h-.001C19.297.611 16.046-.021 11.398.002"/></svg>
+                Viber
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ADMIN LOGIN MODAL -->
+<div class="modal-overlay" id="loginModal">
+    <div class="modal login-modal">
+        <div class="lock-icon">🔐</div>
+        <h2 style="text-align:center">Admin pristup</h2>
+        <div class="form-group" style="margin-top:16px">
+            <label>Lozinka</label>
+            <input type="password" id="adminPassInput" placeholder="Unesite lozinku..." onkeydown="if(event.key==='Enter')checkLogin()">
+        </div>
+        <div class="login-error" id="loginError">❌ Pogrešna lozinka. Pokušajte ponovo.</div>
+        <div class="modal-actions">
+            <button class="btn-cancel" onclick="closeLoginModal()">Odustani</button>
+            <button class="btn-save" onclick="checkLogin()">Prijava</button>
+        </div>
+    </div>
+</div>
+
+<!-- ADD / EDIT PRODUCT MODAL -->
+<div class="modal-overlay" id="addModal">
+    <div class="modal">
+        <h2 id="modalTitle">➕ Novi proizvod</h2>
+        <input type="hidden" id="editingId" value="">
+
+        <div class="form-group"><label>Naziv proizvoda *</label><input type="text" id="newName" placeholder="npr. Jagodino"></div>
+        <div class="form-group"><label>Opis</label><input type="text" id="newDesc" placeholder="npr. Džem od jagode, bez konzervansa"></div>
+        <div class="form-group"><label>Cijena (KM) *</label><input type="number" id="newPrice" placeholder="7.00" step="0.50" min="0"></div>
+        <div class="form-group"><label>Kategorija</label>
+            <select id="newCategory">
+                <option value="dzem">🫙 Džem</option>
+                <option value="sok">🥤 Sok</option>
+                <option value="sirup">🍯 Sirup</option>
+                <option value="namaz">🫘 Namaz</option>
+                <option value="ostalo">📦 Ostalo</option>
+            </select>
+        </div>
+        <div class="form-group"><label>Na stanju</label>
+            <select id="newStock"><option value="high">✅ Ima na stanju</option><option value="low">⚠️ Malo na stanju</option></select>
+        </div>
+
+        <div class="form-group">
+            <label>Slika proizvoda</label>
+            <div class="img-tabs">
+                <button class="img-tab active" onclick="switchImgTab('emoji',this)">😊 Emoji</button>
+                <button class="img-tab" onclick="switchImgTab('local',this)">📁 Lokalna slika</button>
+                <button class="img-tab" onclick="switchImgTab('url',this)">🔗 URL link</button>
+            </div>
+            <div class="img-source-panel active" id="panel-emoji"><div class="emoji-picker" id="emojiPicker"></div></div>
+            <div class="img-source-panel" id="panel-local">
+                <input type="file" id="localFile" accept="image/*" onchange="handleLocalFile(this)" style="padding:8px">
+                <div class="img-preview-wrap" id="localPreviewWrap" style="display:none"><img id="localPreviewImg" src="" alt="Pregled"></div>
+            </div>
+            <div class="img-source-panel" id="panel-url">
+                <input type="text" id="imgUrl" placeholder="https://example.com/slika.jpg" oninput="handleUrlPreview()">
+                <div class="img-preview-wrap" id="urlPreviewWrap" style="display:none"><img id="urlPreviewImg" src="" alt="Pregled" onerror="this.parentElement.style.display='none'"></div>
+            </div>
+        </div>
+
+        <div class="modal-actions">
+            <button class="btn-cancel" onclick="closeAddModal()">Odustani</button>
+            <button class="btn-save" id="saveBtn" onclick="saveProduct()">💾 Sačuvaj</button>
+        </div>
+    </div>
+</div>
+
+<!-- ORDER MODAL -->
+<div class="modal-overlay" id="orderModal">
+    <div class="modal">
+        <h2>📦 Narudžba</h2>
+        <div id="orderSummary" style="background:var(--cream);border-radius:12px;padding:14px;margin-bottom:18px;font-size:13px;color:var(--text-muted)"></div>
+        <div class="order-form">
+            <input type="text" id="orderName" placeholder="Vaše ime i prezime *">
+            <input type="tel" id="orderPhone" placeholder="Broj telefona / Viber *">
+            <input type="text" id="orderAddress" placeholder="Adresa dostave (Sarajevo)">
+            <textarea id="orderNote" rows="3" placeholder="Napomena (opciono)..."></textarea>
+        </div>
+        <div class="modal-actions">
+            <button class="btn-cancel" onclick="closeOrderModal()">Nazad</button>
+            <button class="btn-save" onclick="submitOrder()" style="background:linear-gradient(135deg,var(--green),#1a4731)">✅ Potvrdi narudžbu</button>
+        </div>
+    </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════════
+//  ⚙️  KONFIGURACIJA – JEDINO MJESTO ZA IZMJENE
+// ══════════════════════════════════════════════════
+
+// ▼ ADMIN LOZINKA (promijenite po želji)
+const ADMIN_PASS = '094SimanDUb';
+
+// ▼ VAŠ TELEFON za WhatsApp i Viber (pozivni + broj, bez +)
+const PHONE_NUMBER = '38761398551';  // <-- OVDJE UPISATI SVOJ BROJ
+
+// ══════════════════════════════════════════════════
+
+const EMOJIS = ['🍓','🫙','🍎','🍇','🫐','🍊','🍋','🥤','🧃','🍯','🫘','🥜','🍫','🥥','🌿','🌱','🍰','🎁','✨','🏺','🫗','🍶'];
+
+let isAdmin = false;
+let selectedEmoji = '🫙';
+let activeFilter = 'sve';
+let currentImgTab = 'emoji';
+let localImgData = null;
+let nextId = 11;
+
+// ── PROIZVODI ──
+let products = [
+  { id:1,  name:'Jabolko',        desc:'Džem od jabuke – domaće jabuke, minimalan šećer',                          price:6,  category:'dzem',  emoji:'🍎', stock:'high', img:null },
+  { id:2,  name:'Jagodino',       desc:'Džem od jagode – 48h slow cooker, bez kapi vode',                          price:7,  category:'dzem',  emoji:'🍓', stock:'high', img:null },
+  { id:3,  name:'Aronko',         desc:'Džem od aronije – superfood, bogat antioksidansima',                       price:8,  category:'dzem',  emoji:'🫐', stock:'high', img:null },
+  { id:4,  name:'Sok od jabuke',  desc:'100% prirodni sok, bez konzervansa i dodanog šećera',                      price:5,  category:'sok',   emoji:'🥤', stock:'high', img:null },
+  { id:5,  name:'Sok od jagode',  desc:'Svježe cijeđen jagodini sok, sezonski',                                    price:6,  category:'sok',   emoji:'🧃', stock:'low',  img:null },
+  { id:6,  name:'Sirup od jagode',desc:'Domaći jagodini sirup za osvježavajuće napitke',                           price:7,  category:'sirup', emoji:'🍯', stock:'high', img:null },
+  { id:7,  name:'Sirup od aronije',desc:'Aronijin sirup – ljekovit i ukusan',                                     price:8,  category:'sirup', emoji:'🍯', stock:'high', img:null },
+  { id:8,  name:'PistaSir',       desc:'Domaći pistacio namaz – prirodan i kremast',                               price:12, category:'namaz', emoji:'🫘', stock:'low',  img:null },
+  { id:9,  name:'MerakLADA',      desc:'Domaća nutella – lješnjak, hurme, kakao, kokosovo ulje, javorov sirup',   price:10, category:'namaz', emoji:'🍫', stock:'high', img:null },
+  { id:10, name:'MerakLINO',      desc:'Med + kakao + tahin – energetski namaz za svaki dan',                     price:9,  category:'namaz', emoji:'🥜', stock:'high', img:null },
+];
+
+let cart = {};
+
+// ── STATISTIKA (admin uvid u interesovanje) ──
+let productStats = {}; // { id: { added: 0, lastAdded: null } }
+if (localStorage.getItem('merakStats')) {
+  productStats = JSON.parse(localStorage.getItem('merakStats'));
+}
+
+function incrementProductStat(id) {
+  if (!productStats[id]) productStats[id] = { added: 0, lastAdded: null };
+  productStats[id].added++;
+  productStats[id].lastAdded = new Date().toISOString();
+  localStorage.setItem('merakStats', JSON.stringify(productStats));
+  updateAdminStats();
+}
+
+function updateAdminStats() {
+  const statsEl = document.getElementById('adminStats');
+  if (!isAdmin || !statsEl) return;
+  const totalAdds = Object.values(productStats).reduce((s, v) => s + v.added, 0);
+  const mostPopular = Object.entries(productStats).sort((a,b) => b[1].added - a[1].added)[0];
+  const mostName = mostPopular ? (products.find(p => p.id == mostPopular[0])?.name || 'nepoznat') : '–';
+  statsEl.innerHTML = `<span>🛒 Ukupno dodavanja u korpu: ${totalAdds}</span> <span>🔥 Najtraženiji: ${mostName} (${mostPopular?.[1]?.added || 0}×)</span>`;
+}
+
+const catColors = {
+  dzem:  { bg:'linear-gradient(135deg,#fde8e8,#fbd5d5)' },
+  sok:   { bg:'linear-gradient(135deg,#e8f5e9,#d0edda)' },
+  sirup: { bg:'linear-gradient(135deg,#fff3e0,#ffe0b2)' },
+  namaz: { bg:'linear-gradient(135deg,#f3e5f5,#e1bee7)' },
+  ostalo:{ bg:'linear-gradient(135deg,#e3f2fd,#bbdefb)' },
+};
+
+// ── RENDER PROIZVODA ──
+function renderProducts() {
+  const search = document.getElementById('searchInput').value.toLowerCase();
+  const grid = document.getElementById('productsGrid');
+  const filtered = products.filter(p => {
+    const mf = activeFilter === 'sve' || p.category === activeFilter;
+    const ms = !search || p.name.toLowerCase().includes(search) || p.desc.toLowerCase().includes(search);
+    return mf && ms;
+  });
+  if (!filtered.length) {
+    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:60px 20px;font-size:15px;">😔 Nema pronađenih proizvoda</div>`;
+    return;
+  }
+  const tagMap = { dzem:'tag-dzem', sok:'tag-sok', sirup:'tag-sirup', namaz:'tag-namaz', ostalo:'tag-ostalo' };
+  const catLabel = { dzem:'Džem', sok:'Sok', sirup:'Sirup', namaz:'Namaz', ostalo:'Ostalo' };
+
+  grid.innerHTML = filtered.map((p, i) => {
+    const cc = catColors[p.category] || catColors.ostalo;
+    const qty = cart[p.id] || 0;
+    const imgHTML = p.img ? `<img class="product-img-real" src="${p.img}" alt="${p.name}" onerror="this.style.display='none'">` : '';
+    const statBadge = isAdmin && productStats[p.id] ? `<div class="product-stat-badge">🛒 ${productStats[p.id].added}× dodano</div>` : '';
+    return `
+    <div class="product-card ${isAdmin?'admin-view':''}" style="animation-delay:${i*0.045}s">
+      <div class="product-image-wrap" style="background:${cc.bg}">
+        ${imgHTML}
+        <span class="product-emoji-display" ${p.img?'style="opacity:0"':''}>${p.emoji}</span>
+        <span class="product-category-tag ${tagMap[p.category]||'tag-ostalo'}">${catLabel[p.category]||'Ostalo'}</span>
+        <div class="card-admin-actions ${isAdmin?'visible':''}">
+          <button class="card-edit-btn" onclick="openEditModal(${p.id})" title="Uredi">✏️</button>
+          <button class="card-delete-btn" onclick="deleteProduct(${p.id})" title="Obriši">🗑</button>
+        </div>
+        ${statBadge}
+      </div>
+      <div class="product-body">
+        <div class="product-name">${p.name}</div>
+        <div class="product-desc">${p.desc}</div>
+        <span class="stock-badge ${p.stock==='low'?'low-stock':'in-stock'}">${p.stock==='low'?'⚠️ Malo na stanju':'✅ Ima na stanju'}</span>
+        <div class="product-footer">
+          <div class="product-price">${p.price.toFixed(2)} <span>KM</span></div>
+          <div class="qty-control">
+            <button class="qty-btn" onclick="changeQty(${p.id},-1)">−</button>
+            <span class="qty-display" id="qty-${p.id}">${qty}</span>
+            <button class="qty-btn" onclick="changeQty(${p.id},1)">+</button>
+          </div>
+        </div>
+        <button class="add-cart-btn ${qty>0?'added':''}" id="btn-${p.id}" onclick="addToCart(${p.id})">
+          ${qty>0?'✓ U korpi':'Dodaj u korpu'}
+        </button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function setFilter(f, btn) {
+  activeFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const lbl = { sve:'Svi proizvodi', dzem:'Džemovi', sok:'Sokovi', sirup:'Siropi', namaz:'Namazi', ostalo:'Ostalo' };
+  document.getElementById('sectionTitle').textContent = lbl[f] || 'Proizvodi';
+  renderProducts();
+}
+
+// ── KORPA ──
+function changeQty(id, delta) {
+  const cur = cart[id] || 0;
+  const nxt = Math.max(0, cur + delta);
+  if (nxt === 0) delete cart[id]; else cart[id] = nxt;
+  updateCartCount();
+  const qEl = document.getElementById('qty-'+id);
+  if (qEl) qEl.textContent = nxt;
+  const bEl = document.getElementById('btn-'+id);
+  if (bEl) { bEl.textContent = nxt > 0 ? '✓ U korpi' : 'Dodaj u korpu'; bEl.classList.toggle('added', nxt > 0); }
+}
+function addToCart(id) {
+  changeQty(id, 1);
+  incrementProductStat(id);
+  showToast('Dodano u korpu! 🛒');
+}
+function updateCartCount() {
+  document.getElementById('cartCount').textContent = Object.values(cart).reduce((a,b)=>a+b,0);
+}
+function openCart() { document.getElementById('cartOverlay').classList.add('open'); document.getElementById('cartPanel').classList.add('open'); renderCart(); }
+function closeCart() { document.getElementById('cartOverlay').classList.remove('open'); document.getElementById('cartPanel').classList.remove('open'); }
+
+function renderCart() {
+  const keys = Object.keys(cart).filter(k=>cart[k]>0);
+  const itemsEl = document.getElementById('cartItems');
+  const footerEl = document.getElementById('cartFooter');
+  if (!keys.length) {
+    itemsEl.innerHTML = `<div class="cart-empty"><div class="empty-icon">🛒</div><p>Vaša korpa je prazna.<br>Dodajte omiljene proizvode!</p></div>`;
+    footerEl.style.display = 'none'; return;
+  }
+  let subtotal = 0;
+  itemsEl.innerHTML = keys.map(k => {
+    const p = products.find(x=>x.id==k); if (!p) return '';
+    const lt = p.price * cart[k]; subtotal += lt;
+    const thumb = p.img ? `<div class="cart-item-img"><img src="${p.img}" alt="${p.name}"></div>` : `<div class="cart-item-img">${p.emoji}</div>`;
+    return `<div class="cart-item">
+      ${thumb}
+      <div class="cart-item-info"><div class="cart-item-name">${p.name}</div><div class="cart-item-price">${p.price.toFixed(2)} KM × ${cart[k]}</div></div>
+      <div class="cart-item-qty">
+        <button class="cart-qty-btn" onclick="cartChange(${p.id},-1)">−</button>
+        <span style="font-weight:700;min-width:18px;text-align:center">${cart[k]}</span>
+        <button class="cart-qty-btn" onclick="cartChange(${p.id},1)">+</button>
+      </div>
+      <span class="cart-item-total">${lt.toFixed(2)} KM</span>
+      <button class="remove-item" onclick="removeItem(${p.id})">✕</button>
+    </div>`;
+  }).join('');
+  const dostava = subtotal >= 21 ? 0 : 2;
+  const total = subtotal + dostava;
+  document.getElementById('cartSummary').innerHTML = `
+    <div class="summary-row"><span>Međuzbir</span><span>${subtotal.toFixed(2)} KM</span></div>
+    <div class="summary-row"><span>Dostava (Sarajevo)</span><span>${dostava===0?'<span style="color:var(--green)">Besplatno 🎁</span>':dostava+' KM'}</span></div>
+    ${dostava>0?`<div style="font-size:11px;color:var(--text-muted);padding:2px 0">Do besplatne dostave: ${(21-subtotal).toFixed(2)} KM</div>`:''}
+    <div class="summary-row total"><span>Ukupno</span><span>${total.toFixed(2)} KM</span></div>`;
+  footerEl.style.display = 'block';
+}
+
+function cartChange(id, delta) { changeQty(id, delta); renderCart(); }
+function removeItem(id) { delete cart[id]; updateCartCount(); renderCart(); renderProducts(); }
+
+function buildOrderMsg() {
+  const keys = Object.keys(cart).filter(k=>cart[k]>0);
+  if (!keys.length) return null;
+  let msg = '🛒 *MerakLOOK Narudžba*\n\n';
+  let total = 0;
+  keys.forEach(k => {
+    const p = products.find(x=>x.id==k); if (!p) return;
+    const line = p.price * cart[k]; total += line;
+    msg += `• ${p.name} × ${cart[k]} = ${line.toFixed(2)} KM\n`;
+  });
+  const dostava = total >= 21 ? 0 : 2;
+  msg += `\n📦 Dostava: ${dostava===0?'Besplatno 🎁':dostava+' KM'}`;
+  msg += `\n💰 *Ukupno: ${(total+dostava).toFixed(2)} KM*`;
+  msg += `\n\n📍 Sarajevo\n\nMolim javite se s podacima za dostavu. Hvala! 🙏`;
+  return msg;
+}
+
+function sendWhatsApp() {
+  const msg = buildOrderMsg(); if (!msg) { showToast('Korpa je prazna!'); return; }
+  window.open(`https://wa.me/${PHONE_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank');
+}
+function sendViber() {
+  const msg = buildOrderMsg(); if (!msg) { showToast('Korpa je prazna!'); return; }
+  window.open(`viber://chat?number=%2B${PHONE_NUMBER}&text=${encodeURIComponent(msg)}`, '_blank');
+}
+
+// ── ORDER MODAL ──
+function openOrderModal() { closeCart(); /* modal logic */ }
+function closeOrderModal() { document.getElementById('orderModal').classList.remove('open'); }
+function submitOrder() {
+  const name = document.getElementById('orderName').value.trim();
+  const phone = document.getElementById('orderPhone').value.trim();
+  if (!name || !phone) { showToast('Unesite ime i broj telefona!', true); return; }
+  showToast('✅ Narudžba primljena! Javit ćemo se uskoro.');
+  closeOrderModal();
+  cart = {}; updateCartCount(); renderProducts();
+  ['orderName','orderPhone','orderAddress','orderNote'].forEach(id => document.getElementById(id).value = '');
+}
+
+// ── ADMIN AUTH ──
+function openLoginModal() { document.getElementById('loginModal').classList.add('open'); document.getElementById('loginError').style.display='none'; document.getElementById('adminPassInput').value=''; setTimeout(()=>document.getElementById('adminPassInput').focus(),200); }
+function closeLoginModal() { document.getElementById('loginModal').classList.remove('open'); }
+function checkLogin() {
+  const val = document.getElementById('adminPassInput').value;
+  if (val === ADMIN_PASS) {
+    isAdmin = true;
+    closeLoginModal();
+    document.getElementById('adminBar').classList.add('visible');
+    updateAdminStats();
+    renderProducts();
+    showToast('✅ Admin način rada uključen');
+  } else {
+    document.getElementById('loginError').style.display = 'block';
+  }
+}
+function adminLogout() {
+  isAdmin = false;
+  document.getElementById('adminBar').classList.remove('visible');
+  renderProducts();
+  showToast('Odjavili ste se iz admin načina');
+}
+
+// ── ADD / EDIT MODAL ──
+function openAddModal() {
+  document.getElementById('editingId').value = '';
+  document.getElementById('modalTitle').textContent = '➕ Novi proizvod';
+  document.getElementById('saveBtn').textContent = '💾 Sačuvaj proizvod';
+  ['newName','newDesc','newPrice','imgUrl'].forEach(id => { const el = document.getElementById(id); if(el) el.value=''; });
+  document.getElementById('newCategory').value = 'dzem';
+  document.getElementById('newStock').value = 'high';
+  document.getElementById('localFile').value = '';
+  document.getElementById('localPreviewWrap').style.display = 'none';
+  document.getElementById('urlPreviewWrap').style.display = 'none';
+  selectedEmoji = '🫙'; localImgData = null;
+  switchImgTab('emoji', document.querySelector('.img-tab'));
+  renderEmojiPicker();
+  document.getElementById('addModal').classList.add('open');
+}
+
+function openEditModal(id) {
+  const p = products.find(x=>x.id===id); if (!p) return;
+  document.getElementById('editingId').value = id;
+  document.getElementById('modalTitle').textContent = '✏️ Uredi proizvod';
+  document.getElementById('saveBtn').textContent = '💾 Sačuvaj izmjene';
+  document.getElementById('newName').value = p.name;
+  document.getElementById('newDesc').value = p.desc;
+  document.getElementById('newPrice').value = p.price;
+  document.getElementById('newCategory').value = p.category;
+  document.getElementById('newStock').value = p.stock;
+  selectedEmoji = p.emoji; localImgData = p.img || null;
+  document.getElementById('imgUrl').value = '';
+  document.getElementById('urlPreviewWrap').style.display = 'none';
+  document.getElementById('localPreviewWrap').style.display = 'none';
+  document.getElementById('localFile').value = '';
+  if (p.img && p.img.startsWith('data:')) {
+    localImgData = p.img;
+    document.getElementById('localPreviewImg').src = p.img;
+    document.getElementById('localPreviewWrap').style.display='block';
+    switchImgTab('local', document.querySelectorAll('.img-tab')[1]);
+  } else if (p.img && p.img.startsWith('http')) {
+    document.getElementById('imgUrl').value = p.img;
+    document.getElementById('urlPreviewImg').src = p.img;
+    document.getElementById('urlPreviewWrap').style.display='block';
+    switchImgTab('url', document.querySelectorAll('.img-tab')[2]);
+  } else {
+    switchImgTab('emoji', document.querySelector('.img-tab'));
+  }
+  renderEmojiPicker();
+  document.getElementById('addModal').classList.add('open');
+}
+
+function closeAddModal() { document.getElementById('addModal').classList.remove('open'); }
+
+function switchImgTab(tab, btn) {
+  currentImgTab = tab;
+  document.querySelectorAll('.img-tab').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  document.querySelectorAll('.img-source-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-'+tab).classList.add('active');
+}
+
+function renderEmojiPicker() {
+  document.getElementById('emojiPicker').innerHTML = EMOJIS.map(e =>
+    `<button class="emoji-opt ${e===selectedEmoji?'selected':''}" onclick="selectEmoji('${e}')">${e}</button>`
+  ).join('');
+}
+function selectEmoji(e) { selectedEmoji = e; renderEmojiPicker(); }
+
+function handleLocalFile(input) {
+  const file = input.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    localImgData = e.target.result;
+    document.getElementById('localPreviewImg').src = localImgData;
+    document.getElementById('localPreviewWrap').style.display = 'block';
+  };
+  reader.readAsDataURL(file);
+}
+
+function handleUrlPreview() {
+  const url = document.getElementById('imgUrl').value.trim();
+  if (url) { document.getElementById('urlPreviewImg').src = url; document.getElementById('urlPreviewWrap').style.display = 'block'; }
+  else { document.getElementById('urlPreviewWrap').style.display = 'none'; }
+}
+
+function saveProduct() {
+  const name = document.getElementById('newName').value.trim();
+  const price = parseFloat(document.getElementById('newPrice').value);
+  if (!name) { showToast('Unesite naziv proizvoda!', true); return; }
+  if (!price || price <= 0) { showToast('Unesite ispravnu cijenu!', true); return; }
+
+  let imgFinal = null;
+  if (currentImgTab === 'local' && localImgData) imgFinal = localImgData;
+  else if (currentImgTab === 'url') { const u = document.getElementById('imgUrl').value.trim(); if (u) imgFinal = u; }
+
+  const editId = document.getElementById('editingId').value;
+  if (editId) {
+    const idx = products.findIndex(x=>x.id==editId);
+    if (idx>=0) {
+      products[idx] = { ...products[idx], name, desc: document.getElementById('newDesc').value.trim() || products[idx].desc, price, category: document.getElementById('newCategory').value, stock: document.getElementById('newStock').value, emoji: selectedEmoji, img: imgFinal };
+      showToast(`✅ "${name}" je ažuriran!`);
+    }
+  } else {
+    products.push({ id: nextId++, name, desc: document.getElementById('newDesc').value.trim() || 'Domaći MerakLOOK proizvod', price, category: document.getElementById('newCategory').value, emoji: selectedEmoji, stock: document.getElementById('newStock').value, img: imgFinal });
+    showToast(`✅ "${name}" je dodan u katalog!`);
+  }
+  closeAddModal(); renderProducts();
+}
+
+function deleteProduct(id) {
+  const p = products.find(x=>x.id===id); if (!p) return;
+  if (!confirm(`Obrisati "${p.name}" iz kataloga?`)) return;
+  products = products.filter(x=>x.id!==id);
+  delete cart[id]; updateCartCount(); renderProducts();
+  showToast(`🗑 "${p.name}" je obrisan`);
+}
+
+// ── TOAST ──
+function showToast(msg, isError=false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.background = isError ? 'var(--red-dark)' : 'var(--green)';
+  t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// ── POSTAVLJANJE TELEFONSKIH LINKOVA ──
+function setPhoneLinks() {
+  const waFloat = document.getElementById('floatWhatsApp');
+  const vbFloat = document.getElementById('floatViber');
+  if (waFloat) waFloat.href = `https://wa.me/${PHONE_NUMBER}`;
+  if (vbFloat) vbFloat.href = `viber://chat?number=%2B${PHONE_NUMBER}`;
+  document.getElementById('footerWhatsAppLink')?.setAttribute('href', `https://wa.me/${PHONE_NUMBER}`);
+  document.getElementById('footerViberLink')?.setAttribute('href', `viber://chat?number=%2B${PHONE_NUMBER}`);
+}
+
+// ── INIT ──
+renderProducts();
+setPhoneLinks();
+updateAdminStats(); // samo ako je admin (nije još, ali ne smeta)
+</script>
+</body>
+</html>
